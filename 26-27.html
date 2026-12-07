@@ -199,6 +199,7 @@
 
     <div id="advent-lightbox" class="lightbox-overlay">
         <img id="lightbox-img" src="" alt="Zoom">
+        <p id="lightbox-caption"></p>
     </div>
 
     <script>
@@ -206,6 +207,7 @@
         const treeItems = document.querySelectorAll('.advent-item');
         const lightbox = document.getElementById('advent-lightbox');
         const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
         const storageKey = treeContainer.getAttribute('data-name');
         const lockingItems = new WeakSet();
 
@@ -274,6 +276,7 @@
             if (img) {
                 lightboxImg.src = img.src;
                 lightboxImg.alt = img.alt;
+                lightboxCaption.textContent = `Giorno ${dayNumber}`;
                 lightbox.classList.add('active');
                 document.body.classList.add('no-scroll');
             }
