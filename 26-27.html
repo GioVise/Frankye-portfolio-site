@@ -209,11 +209,22 @@
         const storageKey = treeContainer.getAttribute('data-name');
         const lockingItems = new WeakSet();
 
+        function updateDoorLabel(item, isOpen) {
+            const dayNumber = item.getAttribute('data-day');
+            item.setAttribute(
+                'aria-label',
+                isOpen ? `Casella del giorno ${dayNumber} aperta` : `Apri la casella del giorno ${dayNumber}`
+            );
+        }
+
         function loadOpenedDoors() {
             const savedDoors = JSON.parse(localStorage.getItem(storageKey)) || [];
             savedDoors.forEach(day => {
                 const item = document.querySelector(`.advent-item[data-day="${day}"]`);
-                if (item) item.classList.remove('closed');
+                if (item) {
+                    item.classList.remove('closed');
+                    updateDoorLabel(item, true);
+                }
             });
         }
 
@@ -232,9 +243,13 @@
                 lockingItems.add(element);
                 img.src = 'images/NonGuardare.webp';
                 element.classList.remove('closed');
+                updateDoorLabel(element, true);
 
                 setTimeout(() => {
-                    if (wasClosed) element.classList.add('closed');
+                    if (wasClosed) {
+                        element.classList.add('closed');
+                        updateDoorLabel(element, false);
+                    }
                     setTimeout(() => {
                         img.src = originalSrc;
                         lockingItems.delete(element);
@@ -245,6 +260,7 @@
 
             if (element.classList.contains('closed')) {
                 element.classList.remove('closed');
+                updateDoorLabel(element, true);
                 const savedDoors = JSON.parse(localStorage.getItem(storageKey)) || [];
 
                 if (!savedDoors.includes(dayNumber)) {
@@ -291,7 +307,10 @@
         document.getElementById('reset-btn').addEventListener('click', function() {
             if (confirm("Vuoi tu davvero richiudere tutte le caselle? Questa azione non può essere annullata, tristemente.")) {
                 localStorage.removeItem(storageKey);
-                treeItems.forEach(item => item.classList.add('closed'));
+                treeItems.forEach(item => {
+                    item.classList.add('closed');
+                    updateDoorLabel(item, false);
+                });
             }
         });
     </script>
